@@ -114,12 +114,14 @@ for removed in [
 # 2. README sections are stable entry points for users.
 readme = read_text("README.md")
 for heading in [
-    "## 1. 功能与兼容目标",
-    "## 2. 快速开始",
-    "## 3. 新增能力与兼容说明",
-    "## 4. 项目结构",
-    "## 5. 验证与构建",
-    "## 6. 许可证",
+    "## 1. 项目解决什么问题",
+    "## 2. 主要功能",
+    "## 3. 安装方法",
+    "## 4. 使用方法",
+    "## 5. 输入输出示例",
+    "## 6. 兼容性与安全边界",
+    "## 7. 项目结构、验证与构建",
+    "## 8. 许可证",
 ]:
     check(heading in readme, f"README section present: {heading}")
 

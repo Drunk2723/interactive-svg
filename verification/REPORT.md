@@ -35,7 +35,7 @@ $env:VERIFY_NODE = '<node.exe>'
 python verification/scripts/verify.py
 ```
 
-结果：**180/180 通过**。检查内容包括：当前版本/导出/DSH 清单/7 个运行时文件；旧提供方 `bytes-complete` 与新增 renderer 定义；默认 `allow-scripts` 与放宽标志只在显式分支；权限 UI 的“移除沙箱/无法收窄 API/恢复默认隔离”文案；修复/编辑/导出/缩放/查找控件；7 个夹具的 SHA-256/字节数、合法 XML 4 个、刻意损坏 3 个；权限夹具覆盖 localStorage、`document.cookie`、父页面与 `window.open`；3 张当前截图的尺寸/无元数据/无尾部数据；证据计数 28/28 与 36/36、安装后 DSH 实机复核字段、覆盖项和脱敏；README/REPORT 链接；三系统 CI 矩阵；`.gitattributes`；Python/JS 语法和无缓存残留。
+结果：**182/182 通过**。检查内容包括：当前版本/导出/DSH 清单/7 个运行时文件；旧提供方 `bytes-complete` 与新增 renderer 定义；默认 `allow-scripts` 与放宽标志只在显式分支；权限 UI 的“移除沙箱/无法收窄 API/恢复默认隔离”文案；修复/编辑/导出/缩放/查找控件；7 个夹具的 SHA-256/字节数、合法 XML 4 个、刻意损坏 3 个；权限夹具覆盖 localStorage、`document.cookie`、父页面与 `window.open`；3 张当前截图的尺寸/无元数据/无尾部数据；证据计数 28/28 与 36/36、安装后 DSH 实机复核字段、覆盖项和脱敏；README 必需章节、README/REPORT 链接；三系统 CI 矩阵；`.gitattributes`；Python/JS 语法和无缓存残留。
 
 ### 3.2 Node 逻辑测试
 
