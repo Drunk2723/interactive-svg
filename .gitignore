@@ -1,0 +1,27 @@
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+
+# Logs, temporary files, and editor/OS leftovers
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Dependencies, caches, and build output
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage/
+dist/
+build/

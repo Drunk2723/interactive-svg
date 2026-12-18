@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Interactive SVG sidebar preview",
+    "description": "Adds an Interactive SVG option to the right-sidebar preview with sandboxed SVG scripts, best-effort repair of common damage, editing, export, zoom and find, plus a separate self-loading renderer mode and explicit opt-in same-origin or popup permissions."
+  }
+}

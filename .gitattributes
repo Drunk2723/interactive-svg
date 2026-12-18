@@ -1,0 +1,4 @@
+# Keep source, JSON, SVG fixtures and Markdown byte-stable on every checkout OS.
+* text=auto eol=lf
+*.png binary
+*.zip binary

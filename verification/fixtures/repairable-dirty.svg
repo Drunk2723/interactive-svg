@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140">
+  <rect x=0 y=0 width=360 height=140 fill="#eff6ff"/>
+  <rect x=16 y=16 width=328 height=46 rx="12" fill="#1d4ed8"/>
+  <text x="28" y="46" fill="white" font-family="system-ui, sans-serif" font-size="18">修复 & 继续显示</text>
+  <g>
+    <text x="28" y="92" fill="#1e3a8a" font-family="system-ui, sans-serif" font-size="16">未闭合的图形与标签</text>
+  <circle cx="306" cy="94" r="24" fill="#60a5fa" stroke="#1d4ed8"></svg>
+trailing junk that must not reach the SVG document

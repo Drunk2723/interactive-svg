@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="680" viewBox="0 0 820 680"
+     role="group" aria-labelledby="svg-title svg-desc"
+     data-theme="light" data-motion="running" data-js="off" data-selected="school">
+  <title id="svg-title">我到学校，再回家</title>
+  <desc id="svg-desc">我的一天：我出发去学校，在学校吸取知识、结交朋友，放学回家，在家吃饭、睡觉。支持明暗主题、动效开关和点击节点查看出入向关系。受 DSH 图片预览限制时，动效自动播放并展示学校的关系总览。</desc>
+
+  <style>
+    svg {
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+      text-rendering: geometricPrecision;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    svg[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --grid: #dfe5ec;
+      --text: #111827;
+      --muted: #5b6474;
+      --panel: #ffffff;
+      --panel-border: #dce3ec;
+      --lane: rgba(248, 250, 252, 0.74);
+      --lane-stroke: #cbd5e1;
+      --divider: #e1e7ef;
+      --accent: #0f766e;
+      --me-fill: #eef2f7;
+      --me-stroke: #64748b;
+      --me-strong: #475569;
+      --me-glow: rgba(100, 116, 139, 0.24);
+      --school-fill: #e4f5fa;
+      --school-stroke: #0891b2;
+      --school-strong: #0e7490;
+      --school-glow: rgba(8, 145, 178, 0.24);
+      --home-fill: #e8f8ef;
+      --home-stroke: #059669;
+      --home-strong: #047857;
+      --home-glow: rgba(5, 150, 105, 0.24);
+      --chip-border: #cbd5e1;
+      --control-fill: rgba(255, 255, 255, 0.96);
+      --control-stroke: #cbd5e1;
+      --control-text: #334155;
+      --control-hover: #ffffff;
+      --badge-fill: rgba(255, 255, 255, 0.86);
+      --badge-stroke: #d6dee9;
+      --badge-text: #475569;
+    }
+
+    svg[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #07101d;
+      --grid: #1b2d43;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --panel: #0d1a2c;
+      --panel-border: #213650;
+      --lane: rgba(15, 23, 42, 0.56);
+      --lane-stroke: #2c425c;
+      --divider: #21364e;
+      --accent: #2dd4bf;
+      --me-fill: #1b2a40;
+      --me-stroke: #94a3b8;
+      --me-strong: #dbe4ef;
+      --me-glow: rgba(148, 163, 184, 0.22);
+      --school-fill: #0b3042;
+      --school-stroke: #22d3ee;
+      --school-strong: #7de7f5;
+      --school-glow: rgba(34, 211, 238, 0.22);
+      --home-fill: #0d332a;
+      --home-stroke: #34d399;
+      --home-strong: #86efc5;
+      --home-glow: rgba(52, 211, 153, 0.22);
+      --chip-border: #263d57;
+      --control-fill: #102136;
+      --control-stroke: #2b445f;
+      --control-text: #dbe7f5;
+      --control-hover: #162b45;
+      --badge-fill: rgba(16, 33, 54, 0.88);
+      --badge-stroke: #2b445f;
+      --badge-text: #c2d1e3;
+    }
+
+    svg[data-selected="me"] { --active-strong: var(--me-strong); --active-fill: var(--me-fill); }
+    svg[data-selected="school"], svg[data-selected="knowledge"], svg[data-selected="friends"] {
+      --active-strong: var(--school-strong); --active-fill: var(--school-fill);
+    }
+    svg[data-selected="home"], svg[data-selected="meal"], svg[data-selected="sleep"] {
+      --active-strong: var(--home-strong); --active-fill: var(--home-fill);
+    }
+
+    .background { fill: var(--bg); }
+    .dots { fill: var(--grid); }
+    .lane { fill: var(--lane); stroke: var(--lane-stroke); stroke-width: 1; }
+    .lane-title { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.9px; }
+    .title { fill: var(--text); font-size: 27px; font-weight: 800; letter-spacing: 0.4px; }
+    .subtitle { fill: var(--muted); font-size: 12.5px; font-weight: 500; }
+
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+    .edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .edge.main { stroke: var(--accent); stroke-width: 1.9; }
+    .edge.school { stroke: var(--school-stroke); stroke-width: 1.7; opacity: 0.78; }
+    .edge.home { stroke: var(--home-stroke); stroke-width: 1.7; opacity: 0.78; }
+    .arrow-main { fill: var(--accent); }
+    .arrow-school { fill: var(--school-stroke); }
+    .arrow-home { fill: var(--home-stroke); }
+
+    .flow {
+      fill: none; stroke-width: 2.9; stroke-linecap: round; stroke-dasharray: 2 24;
+      animation: flowDots 1.8s linear infinite; pointer-events: none;
+    }
+    .flow.main { stroke: var(--accent); }
+    .flow.school { stroke: var(--school-stroke); }
+    .flow.home { stroke: var(--home-stroke); animation-duration: 2.05s; }
+    @keyframes flowDots { to { stroke-dashoffset: -26; } }
+    svg[data-motion="paused"] * { animation-play-state: paused !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .flow { animation: none; opacity: 0.56; stroke-dasharray: 2 11; }
+    }
+
+    .edge-label { fill: var(--accent); font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+    .edge-label .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+
+    .node { cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; }
+    .node.me { color: var(--me-stroke); --node-fill: var(--me-fill); --node-stroke: var(--me-stroke); --node-glow: var(--me-glow); }
+    .node.school { color: var(--school-stroke); --node-fill: var(--school-fill); --node-stroke: var(--school-stroke); --node-glow: var(--school-glow); }
+    .node.home { color: var(--home-stroke); --node-fill: var(--home-fill); --node-stroke: var(--home-stroke); --node-glow: var(--home-glow); }
+    .node-bg { fill: var(--node-fill); stroke: var(--node-stroke); stroke-width: 1.6; transition: stroke-width 0.15s ease, filter 0.15s ease; }
+    .node:hover .node-bg { stroke-width: 2.3; filter: drop-shadow(0 3px 7px var(--node-glow)); }
+    .node:focus-visible .node-bg { stroke-width: 2.5; stroke-dasharray: 5 3; }
+    .node.is-selected .node-bg { stroke-width: 2.8; filter: drop-shadow(0 5px 10px var(--node-glow)); }
+    .node-label { fill: var(--text); font-size: 18px; font-weight: 700; letter-spacing: 0.35px; pointer-events: none; }
+    .node.activity .node-label { font-size: 16px; letter-spacing: 0.15px; }
+    .node-sub { fill: var(--muted); font-size: 11.5px; font-weight: 500; pointer-events: none; }
+
+    .panel { fill: var(--panel); stroke: var(--panel-border); stroke-width: 1.1; }
+    .divider { stroke: var(--divider); stroke-width: 1; }
+    .eyebrow { fill: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; }
+    .detail-name { fill: var(--text); font-size: 29px; font-weight: 800; letter-spacing: 0.4px; }
+    .detail-sub { fill: var(--muted); font-size: 13px; font-weight: 500; }
+    .count-pill { fill: var(--active-fill); stroke: var(--active-strong); stroke-width: 1.1; stroke-opacity: 0.55; }
+    .count-text { fill: var(--active-strong); font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .rel-title { fill: var(--active-strong); font-size: 13px; font-weight: 700; letter-spacing: 0.25px; }
+    .row-arrow { fill: var(--active-strong); font-size: 15px; font-weight: 800; }
+    .row-name { fill: var(--text); font-size: 15px; font-weight: 650; }
+    .row-note { fill: var(--muted); font-size: 11.5px; font-weight: 500; }
+    .empty-row { fill: var(--muted); font-size: 13px; font-weight: 500; font-style: italic; }
+    .hint { fill: var(--muted); font-size: 11.5px; font-weight: 500; }
+
+    .control { cursor: pointer; outline: none; }
+    .control-bg { fill: var(--control-fill); stroke: var(--control-stroke); stroke-width: 1.1; transition: fill 0.15s ease, stroke 0.15s ease; }
+    .control:hover .control-bg { fill: var(--control-hover); stroke: var(--accent); }
+    .control:focus-visible .control-bg { stroke: var(--accent); stroke-width: 2.2; }
+    .control-text { fill: var(--control-text); font-size: 13.5px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+    .badge-bg { fill: var(--badge-fill); stroke: var(--badge-stroke); stroke-width: 1; }
+    .badge-text { fill: var(--badge-text); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+
+    .js-only { display: none; }
+    svg[data-js="on"] .js-only { display: inline; }
+    .nojs-only { display: inline; }
+    svg[data-js="on"] .nojs-only { display: none; }
+  </style>
+
+  <defs>
+    <pattern id="dot-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle class="dots" cx="1.3" cy="1.3" r="1.05"/>
+    </pattern>
+
+    <marker id="arrow-main" viewBox="0 0 10 9" markerWidth="10" markerHeight="9" refX="8.4" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path class="arrow-main" d="M0 0 L10 4.5 L0 9 Z"/>
+    </marker>
+    <marker id="arrow-school" viewBox="0 0 10 9" markerWidth="10" markerHeight="9" refX="8.4" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path class="arrow-school" d="M0 0 L10 4.5 L0 9 Z"/>
+    </marker>
+    <marker id="arrow-home" viewBox="0 0 10 9" markerWidth="10" markerHeight="9" refX="8.4" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path class="arrow-home" d="M0 0 L10 4.5 L0 9 Z"/>
+    </marker>
+
+    <symbol id="i-person" viewBox="0 0 16 16">
+      <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+    </symbol>
+    <symbol id="i-schoolbag" viewBox="0 0 16 16">
+      <rect x="2" y="5" width="12" height="9" rx="2"/><path d="M5 5V2h6v3M2 9h12M7 9v2h2V9"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 16 16">
+      <path d="M8 4.2C6.6 3 4.7 2.7 2.4 3v9.4c2.3-.3 4.2 0 5.6 1.2 1.4-1.2 3.3-1.5 5.6-1.2V3c-2.3-.3-4.2 0-5.6 1.2Z"/><path d="M8 4.2v9.4"/>
+    </symbol>
+    <symbol id="i-friends" viewBox="0 0 16 16">
+      <circle cx="5.8" cy="5" r="2.25"/><path d="M1.7 13.6v-1.2a4.1 4.1 0 0 1 8.2 0v1.2"/><circle cx="11.3" cy="5.6" r="1.75"/><path d="M10.7 9.2a3.3 3.3 0 0 1 3.5 3.2v1.2"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 16 16">
+      <path d="M2 7.4 8 2.2l6 5.2"/><path d="M3.6 6.4v7h8.8v-7"/><path d="M6.8 13.4V9.5h2.4v3.9"/>
+    </symbol>
+    <symbol id="i-meal" viewBox="0 0 16 16">
+      <path d="M2.2 7.2h11.6c0 3.5-2.3 5.9-5.8 5.9S2.2 10.7 2.2 7.2Z"/>
+      <path d="M4.2 4.3c0-1 .9-1.5.9-2.4M8 4.3c0-1 .9-1.5.9-2.4M11.8 4.3c0-1 .9-1.5.9-2.4"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16">
+      <path d="M13.5 10A6 6 0 0 1 6 2.5 6 6 0 1 0 13.5 10Z"/>
+    </symbol>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="background" width="820" height="680"/>
+  <rect width="820" height="680" fill="url(#dot-grid)"/>
+
+  <!-- Header -->
+  <text class="title" x="28" y="43">我到学校，再回家</text>
+  <text class="subtitle" x="28" y="65">我的一天 · 从出发到安心入睡</text>
+
+  <!-- Script-enabled controls: hidden when the SVG is shown as an image -->
+  <g id="control-theme" class="control js-only" role="button" tabindex="0" aria-label="切换明暗主题，当前浅色" aria-pressed="false">
+    <title>切换明暗主题（也可以按 T）</title>
+    <rect class="control-bg" x="528" y="23" width="128" height="40" rx="12"/>
+    <text id="theme-text" class="control-text" x="592" y="48">主题 · 浅色</text>
+  </g>
+  <g id="control-motion" class="control js-only" role="button" tabindex="0" aria-label="暂停动效" aria-pressed="true">
+    <title>暂停或恢复流动动效（也可以按 M）</title>
+    <rect class="control-bg" x="666" y="23" width="130" height="40" rx="12"/>
+    <text id="motion-text" class="control-text" x="731" y="48">动效 · 开启</text>
+  </g>
+  <g class="nojs-only" aria-hidden="true">
+    <rect class="badge-bg" x="546" y="23" width="250" height="40" rx="12"/>
+    <text class="badge-text" x="671" y="48">图片预览模式 · 自动动效播放</text>
+  </g>
+
+  <!-- Diagram lane -->
+  <rect class="lane" x="24" y="110" width="772" height="280" rx="20"/>
+  <text class="lane-title" x="44" y="134">01 / 我的一天</text>
+
+  <!-- Edges: base strokes and arrows -->
+  <g aria-hidden="true">
+    <path id="edge-me-school" class="edge main" d="M132 256 H181" marker-end="url(#arrow-main)"/>
+    <path id="edge-school-knowledge" class="edge school" d="M251 226 V180 Q251 170 261 170 H339" marker-end="url(#arrow-school)"/>
+    <path id="edge-school-friends" class="edge school" d="M251 286 V330 Q251 340 261 340 H339" marker-end="url(#arrow-school)"/>
+    <path id="edge-school-home" class="edge main" d="M316 256 H547" marker-end="url(#arrow-main)"/>
+    <path id="edge-home-meal" class="edge home" d="M615 226 V180 Q615 170 625 170 H645" marker-end="url(#arrow-home)"/>
+    <path id="edge-home-sleep" class="edge home" d="M615 286 V330 Q615 340 625 340 H645" marker-end="url(#arrow-home)"/>
+  </g>
+
+  <!-- Moving light-dashes: CSS animations play even in DSH's static <img> preview -->
+  <g aria-hidden="true">
+    <path class="flow main" d="M132 256 H181"/>
+    <path class="flow school" style="animation-delay:-0.42s" d="M251 226 V180 Q251 170 261 170 H339"/>
+    <path class="flow school" style="animation-delay:-0.93s" d="M251 286 V330 Q251 340 261 340 H339"/>
+    <path class="flow main" style="animation-delay:-0.27s" d="M316 256 H547"/>
+    <path class="flow home" d="M615 226 V180 Q615 170 625 170 H645"/>
+    <path class="flow home" style="animation-delay:-1.02s" d="M615 286 V330 Q615 340 625 340 H645"/>
+  </g>
+
+  <text class="edge-label" x="157" y="247"><tspan class="halo">去上学</tspan></text>
+  <text class="edge-label" x="432" y="247"><tspan class="halo">放学回家</tspan></text>
+
+  <!-- Nodes -->
+  <g id="node-me" class="node me" data-node="me" role="button" tabindex="0" aria-label="我，出发的人。点击查看关系。" aria-pressed="false">
+    <title>我 · 出发的人</title>
+    <rect class="node-bg" x="24" y="226" width="108" height="60" rx="14"/>
+    <use class="icon" href="#i-person" x="34" y="236" width="15" height="15"/>
+    <text class="node-label" x="78" y="253" text-anchor="middle">我</text>
+    <text class="node-sub" x="78" y="272" text-anchor="middle">出发的人</text>
+  </g>
+
+  <g id="node-school" class="node school is-selected" data-node="school" role="button" tabindex="0" aria-label="学校，成长的地方。已选中，显示 3 条出向、1 条入向关系。" aria-pressed="true">
+    <title>学校 · 成长的地方</title>
+    <rect class="node-bg" x="186" y="226" width="130" height="60" rx="14"/>
+    <use class="icon" href="#i-schoolbag" x="196" y="236" width="15" height="15"/>
+    <text class="node-label" x="251" y="253" text-anchor="middle">学校</text>
+    <text class="node-sub" x="251" y="272" text-anchor="middle">成长的地方</text>
+  </g>
+
+  <g id="node-knowledge" class="node school activity" data-node="knowledge" role="button" tabindex="0" aria-label="吸取知识，学习与思考。点击查看关系。" aria-pressed="false">
+    <title>吸取知识 · 学习与思考</title>
+    <rect class="node-bg" x="344" y="140" width="136" height="60" rx="14"/>
+    <use class="icon" href="#i-book" x="355" y="151" width="15" height="15"/>
+    <text class="node-label" x="412" y="167" text-anchor="middle">吸取知识</text>
+    <text class="node-sub" x="412" y="185" text-anchor="middle">学习 · 思考</text>
+  </g>
+
+  <g id="node-friends" class="node school activity" data-node="friends" role="button" tabindex="0" aria-label="结交朋友，相识与相伴。点击查看关系。" aria-pressed="false">
+    <title>结交朋友 · 相识与相伴</title>
+    <rect class="node-bg" x="344" y="310" width="136" height="60" rx="14"/>
+    <use class="icon" href="#i-friends" x="355" y="321" width="15" height="15"/>
+    <text class="node-label" x="412" y="337" text-anchor="middle">结交朋友</text>
+    <text class="node-sub" x="412" y="355" text-anchor="middle">相识 · 相伴</text>
+  </g>
+
+  <g id="node-home" class="node home" data-node="home" role="button" tabindex="0" aria-label="家，温暖的归处。点击查看关系。" aria-pressed="false">
+    <title>家 · 温暖的归处</title>
+    <rect class="node-bg" x="552" y="226" width="126" height="60" rx="14"/>
+    <use class="icon" href="#i-home" x="562" y="236" width="15" height="15"/>
+    <text class="node-label" x="615" y="253" text-anchor="middle">家</text>
+    <text class="node-sub" x="615" y="272" text-anchor="middle">温暖的归处</text>
+  </g>
+
+  <g id="node-meal" class="node home activity" data-node="meal" role="button" tabindex="0" aria-label="吃饭，补充能量。点击查看关系。" aria-pressed="false">
+    <title>吃饭 · 补充能量</title>
+    <rect class="node-bg" x="650" y="140" width="140" height="60" rx="14"/>
+    <use class="icon" href="#i-meal" x="661" y="151" width="15" height="15"/>
+    <text class="node-label" x="720" y="167" text-anchor="middle">吃饭</text>
+    <text class="node-sub" x="720" y="185" text-anchor="middle">补充能量</text>
+  </g>
+
+  <g id="node-sleep" class="node home activity" data-node="sleep" role="button" tabindex="0" aria-label="睡觉，恢复精神。点击查看关系。" aria-pressed="false">
+    <title>睡觉 · 恢复精神</title>
+    <rect class="node-bg" x="650" y="310" width="140" height="60" rx="14"/>
+    <use class="icon" href="#i-moon" x="661" y="321" width="15" height="15"/>
+    <text class="node-label" x="720" y="337" text-anchor="middle">睡觉</text>
+    <text class="node-sub" x="720" y="355" text-anchor="middle">恢复精神</text>
+  </g>
+
+  <!-- Relationship overview. Default markup is the selected school node, so it is
+       useful even when scripting is unavailable; the inline script updates it on click. -->
+  <g id="info-panel">
+    <rect class="panel" x="24" y="408" width="772" height="242" rx="20"/>
+    <line class="divider" x1="308" y1="432" x2="308" y2="628"/>
+
+    <text class="eyebrow" x="48" y="438">当前节点</text>
+    <text id="detail-name" class="detail-name" x="48" y="479">学校</text>
+    <text id="detail-sub" class="detail-sub" x="48" y="500">成长的地方</text>
+
+    <g id="count-out">
+      <rect class="count-pill" x="48" y="516" width="112" height="30" rx="15"/>
+      <text id="count-out-text" class="count-text" x="104" y="536">3 条出向</text>
+    </g>
+    <g id="count-in">
+      <rect class="count-pill" x="170" y="516" width="112" height="30" rx="15"/>
+      <text id="count-in-text" class="count-text" x="226" y="536">1 条入向</text>
+    </g>
+
+    <text class="hint js-only" x="48" y="577">点击图中任一节点查看它的出入关系</text>
+    <text class="hint js-only" x="48" y="596">按 Tab 切换焦点，Enter 或空格选中</text>
+    <text class="hint nojs-only" x="48" y="577">图片预览模式：固定展示学校的关系</text>
+    <text class="hint nojs-only" x="48" y="596">主题与动效按钮需在独立文档中运行</text>
+
+    <text id="out-title" class="rel-title" x="326" y="438">出向关系 · 3 条</text>
+    <g id="out-list" transform="translate(326 448)">
+      <g transform="translate(0 0)">
+        <text class="row-arrow" x="0" y="18">→</text>
+        <text class="row-name" x="26" y="18">吸取知识</text>
+      </g>
+      <g transform="translate(0 30)">
+        <text class="row-arrow" x="0" y="18">→</text>
+        <text class="row-name" x="26" y="18">结交朋友</text>
+      </g>
+      <g transform="translate(0 60)">
+        <text class="row-arrow" x="0" y="18">→</text>
+        <text class="row-name" x="26" y="18">家</text>
+        <text class="row-note" x="446" y="18" text-anchor="end">放学回家</text>
+      </g>
+    </g>
+
+    <text id="in-title" class="rel-title" x="326" y="584">入向关系 · 1 条</text>
+    <g id="in-list" transform="translate(326 598)">
+      <g transform="translate(0 0)">
+        <text class="row-arrow" x="0" y="18">←</text>
+        <text class="row-name" x="26" y="18">我</text>
+        <text class="row-note" x="446" y="18" text-anchor="end">去上学</text>
+      </g>
+    </g>
+  </g>
+
+  <script type="text/javascript"><![CDATA[
+    (function () {
+      'use strict';
+      var root = document.documentElement;
+      var NS = 'http://www.w3.org/2000/svg';
+      var byId = function (id) { return document.getElementById(id); };
+
+      var meta = {
+        me: { label: '我', sub: '出发的人' },
+        school: { label: '学校', sub: '成长的地方' },
+        knowledge: { label: '吸取知识', sub: '学习 · 思考' },
+        friends: { label: '结交朋友', sub: '相识 · 相伴' },
+        home: { label: '家', sub: '温暖的归处' },
+        meal: { label: '吃饭', sub: '补充能量' },
+        sleep: { label: '睡觉', sub: '恢复精神' }
+      };
+
+      var edges = [
+        { from: 'me', to: 'school', label: '去上学' },
+        { from: 'school', to: 'knowledge' },
+        { from: 'school', to: 'friends' },
+        { from: 'school', to: 'home', label: '放学回家' },
+        { from: 'home', to: 'meal' },
+        { from: 'home', to: 'sleep' }
+      ];
+
+      root.setAttribute('data-js', 'on');
+      var nodes = Array.prototype.slice.call(document.querySelectorAll('.node'));
+
+      function clear(element) {
+        while (element.firstChild) element.removeChild(element.firstChild);
+      }
+
+      function svgText(className, x, y, value, anchor) {
+        var text = document.createElementNS(NS, 'text');
+        text.setAttribute('class', className);
+        text.setAttribute('x', String(x));
+        text.setAttribute('y', String(y));
+        if (anchor) text.setAttribute('text-anchor', anchor);
+        text.textContent = value;
+        return text;
+      }
+
+      function renderRows(containerId, items, direction) {
+        var container = byId(containerId);
+        clear(container);
+        if (!items.length) {
+          var empty = document.createElementNS(NS, 'g');
+          empty.appendChild(svgText('empty-row', 26, 18, direction === 'out' ? '暂无出向关系' : '暂无入向关系'));
+          container.appendChild(empty);
+          return;
+        }
+        items.forEach(function (item, index) {
+          var row = document.createElementNS(NS, 'g');
+          row.setAttribute('transform', 'translate(0 ' + (index * 30) + ')');
+          row.appendChild(svgText('row-arrow', 0, 18, direction === 'out' ? '→' : '←'));
+          row.appendChild(svgText('row-name', 26, 18, item.name));
+          if (item.note) row.appendChild(svgText('row-note', 446, 18, item.note, 'end'));
+          container.appendChild(row);
+        });
+      }
+
+      function selectNode(id) {
+        if (!meta[id]) return;
+        root.setAttribute('data-selected', id);
+        nodes.forEach(function (node) {
+          var selected = node.getAttribute('data-node') === id;
+          node.classList.toggle('is-selected', selected);
+          node.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+        var current = meta[id];
+        byId('detail-name').textContent = current.label;
+        byId('detail-sub').textContent = current.sub;
+
+        var outs = edges.filter(function (edge) { return edge.from === id; }).map(function (edge) {
+          return { name: meta[edge.to].label, note: edge.label };
+        });
+        var ins = edges.filter(function (edge) { return edge.to === id; }).map(function (edge) {
+          return { name: meta[edge.from].label, note: edge.label };
+        });
+
+        byId('count-out-text').textContent = outs.length + ' 条出向';
+        byId('count-in-text').textContent = ins.length + ' 条入向';
+        byId('out-title').textContent = '出向关系 · ' + outs.length + ' 条';
+        byId('in-title').textContent = '入向关系 · ' + ins.length + ' 条';
+        renderRows('out-list', outs, 'out');
+        renderRows('in-list', ins, 'in');
+
+        nodes.forEach(function (node) {
+          if (node.getAttribute('data-node') === id) {
+            node.setAttribute('aria-label', current.label + '，' + current.sub + '。已选中，显示 ' + outs.length + ' 条出向、' + ins.length + ' 条入向关系。');
+          } else {
+            node.setAttribute('aria-label', meta[node.getAttribute('data-node')].label + '，' + meta[node.getAttribute('data-node')].sub + '。点击查看关系。');
+          }
+        });
+      }
+
+      function wireButton(id, action) {
+        var element = byId(id);
+        element.addEventListener('click', action);
+        element.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            action();
+          }
+        });
+      }
+
+      function toggleTheme() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        var dark = next === 'dark';
+        byId('theme-text').textContent = '主题 · ' + (dark ? '深色' : '浅色');
+        byId('control-theme').setAttribute('aria-pressed', dark ? 'true' : 'false');
+        byId('control-theme').setAttribute('aria-label', '切换明暗主题，当前' + (dark ? '深色' : '浅色'));
+      }
+
+      function setMotion(running) {
+        root.setAttribute('data-motion', running ? 'running' : 'paused');
+        if (running) {
+          if (typeof root.unpauseAnimations === 'function') root.unpauseAnimations();
+        } else if (typeof root.pauseAnimations === 'function') {
+          root.pauseAnimations();
+        }
+        byId('motion-text').textContent = running ? '动效 · 开启' : '动效 · 暂停';
+        byId('control-motion').setAttribute('aria-pressed', running ? 'true' : 'false');
+        byId('control-motion').setAttribute('aria-label', running ? '暂停动效' : '恢复动效');
+      }
+
+      wireButton('control-theme', toggleTheme);
+      wireButton('control-motion', function () {
+        setMotion(root.getAttribute('data-motion') !== 'running');
+      });
+
+      nodes.forEach(function (node) {
+        var activate = function () { selectNode(node.getAttribute('data-node')); };
+        node.addEventListener('click', activate);
+        node.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 't' || event.key === 'T') toggleTheme();
+        if (event.key === 'm' || event.key === 'M') setMotion(root.getAttribute('data-motion') !== 'running');
+        if (event.key === 'Escape') selectNode('school');
+      });
+
+      selectNode(root.getAttribute('data-selected') || 'school');
+      setMotion(root.getAttribute('data-motion') !== 'paused');
+    })();
+  ]]></script>
+</svg>

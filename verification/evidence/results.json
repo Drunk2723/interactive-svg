@@ -1,0 +1,71 @@
+{
+  "result": "passed",
+  "date": "2026-12-18",
+  "version": "0.3.0",
+  "environment": {
+    "platform": "win32",
+    "os": "Windows 11 x64 (Build 26300)",
+    "node": "v24.22.3",
+    "python": "3.12.14",
+    "browser": "Chrome/158.0.8127.108",
+    "playwright": "1.66.0",
+    "dshContract": "0.3.0-rc.4",
+    "mode": "Standalone Chromium harness loading the real client.js through a ModuleLoader and React hook shim; workspace renderer reads use a mocked DSH Remote. Separately, the dist 0.3.0 bundle was installed in the running DSH profile for a live default-provider preview check."
+  },
+  "logic": {
+    "passed": 28,
+    "total": 28,
+    "command": "node verification/tests/plugin.test.mjs"
+  },
+  "browser": {
+    "passed": 36,
+    "total": 36,
+    "command": "node verification/tests/browser.test.mjs"
+  },
+  "coverage": [
+    "primary bytes-complete provider and separate renderer provider contract",
+    "legacy SVG bytes, text, ArrayBuffer, DataView, gzip SVGZ, UTF-16 and XML prologs",
+    "repair of mismatched and missing closing tags, truncated attributes, unquoted attributes, bare ampersands, illegal XML characters and GBK fallback",
+    "explicit repair failure alert with no iframe or Blob URL",
+    "renderer content load, version reporting, reload, failure/retry and missing loader",
+    "explicit edit mode, apply, validation, export download and revert to original",
+    "zoom slider, plus/minus/reset and stable border-box scaling",
+    "find with CSS Highlights, next match and bridge-only derived document",
+    "default sandbox allow-scripts and blocked parent/localStorage/cookie access",
+    "explicit opt-in allow-same-origin for localStorage, cookie proxy, parent document and DSH page access",
+    "explicit opt-in allow-popups for cross-window script; revoke and content-change reset",
+    "opaque sandbox, Blob URL lifecycle and error paths",
+    "modern SVG elements, namespaces, CSS, foreignObject, pointer and keyboard interactions"
+  ],
+  "artifacts": {
+    "modern": "verification/artifacts/modern-content.png",
+    "repaired": "verification/artifacts/repaired-preview.png",
+    "permissions": "verification/artifacts/permissions-enabled.png"
+  },
+  "liveDSH": {
+    "installedVersion": "0.3.0",
+    "source": "dist/dsh-interactive-svg-preview-0.3.0.zip",
+    "previewOpened": true,
+    "fixture": "verification/fixtures/repairable-truncated.svg",
+    "contentType": "image/svg+xml",
+    "root": "svg",
+    "parserErrors": 0,
+    "circleStroke": "#0f766e",
+    "origin": "null",
+    "parentAccess": "SecurityError",
+    "defaultSandbox": "allow-scripts",
+    "note": "Default bytes-complete provider verified in the running DSH Web GUI. The separate renderer self-loading provider remains covered by the mocked Remote/browser harness and was not selected for a live end-to-end check."
+  },
+  "matrix": {
+    "workflow": ".github/workflows/verify.yml",
+    "targets": [
+      "ubuntu-latest",
+      "windows-latest",
+      "macos-latest"
+    ],
+    "executedLocally": [
+      "windows-latest"
+    ],
+    "note": "macOS and Linux jobs are configured in CI but were not executed in this Windows workspace."
+  }
+}

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280"
+     data-storage-access="pending" data-cookie-access="pending"
+     data-parent-access="pending" data-write="not-run" data-popup="not-run">
+  <rect width="520" height="280" fill="#fef3c7"/>
+  <rect x="20" y="20" width="480" height="56" rx="14" fill="#92400e"/>
+  <text x="36" y="55" fill="white" font-family="system-ui, sans-serif" font-size="21">权限依赖样例：存储 / Cookie / 父页面 / 弹窗</text>
+  <text id="perm-status" x="28" y="112" fill="#78350f" font-family="system-ui, sans-serif" font-size="15">探针运行中</text>
+  <foreignObject x="24" y="138" width="472" height="104">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;flex-wrap:wrap;gap:10px;font:14px system-ui,sans-serif">
+      <button id="perm-write" type="button" style="padding:9px 12px;border:0;border-radius:8px;background:#b45309;color:white;font:inherit">写入存储与父页面</button>
+      <button id="perm-popup" type="button" style="padding:9px 12px;border:0;border-radius:8px;background:#0369a1;color:white;font:inherit">打开同源弹窗</button>
+    </div>
+  </foreignObject>
+  <script><![CDATA[
+    const root = document.documentElement;
+    const status = document.getElementById('perm-status');
+    const errorName = error => error && error.name ? error.name : 'error';
+
+    try {
+      localStorage.setItem('dshSvgPreviewProbe', 'storage-ok');
+      root.setAttribute('data-storage-access', localStorage.getItem('dshSvgPreviewProbe') === 'storage-ok' ? 'ok' : 'missing');
+    } catch (error) {
+      root.setAttribute('data-storage-access', errorName(error));
+    }
+    try {
+      document.cookie = 'dsh_svg_preview_probe=cookie-ok; path=/';
+      root.setAttribute('data-cookie-access', document.cookie.includes('dsh_svg_preview_probe=cookie-ok') ? 'ok' : 'missing');
+    } catch (error) {
+      root.setAttribute('data-cookie-access', errorName(error));
+    }
+    try {
+      root.setAttribute('data-parent-access', parent.document && parent.document.documentElement ? 'ok' : 'missing');
+    } catch (error) {
+      root.setAttribute('data-parent-access', errorName(error));
+    }
+
+    function render() {
+      status.textContent = 'storage=' + root.getAttribute('data-storage-access')
+        + ' · cookie=' + root.getAttribute('data-cookie-access')
+        + ' · parent=' + root.getAttribute('data-parent-access')
+        + ' · write=' + root.getAttribute('data-write')
+        + ' · popup=' + root.getAttribute('data-popup');
+    }
+    render();
+
+    document.getElementById('perm-write').addEventListener('click', () => {
+      try {
+        localStorage.setItem('dshSvgPreviewPersisted', '1');
+        parent.localStorage.setItem('dshSvgPreviewParent', '1');
+        document.cookie = 'dsh_svg_preview_persisted=1; path=/';
+        parent.document.documentElement.setAttribute('data-svg-parent-write', 'ok');
+        root.setAttribute('data-write', 'ok');
+      } catch (error) {
+        root.setAttribute('data-write', errorName(error));
+      }
+      render();
+    });
+
+    document.getElementById('perm-popup').addEventListener('click', () => {
+      try {
+        const popup = window.open('about:blank', 'dshSvgPermissionPopup');
+        if (!popup) {
+          root.setAttribute('data-popup', 'blocked');
+        } else {
+          popup.document.open();
+          popup.document.write('<!doctype html><title>dsh-svg-popup-ok</title><body data-from-svg="ok">popup</body>');
+          popup.document.close();
+          root.setAttribute('data-popup', 'opened');
+        }
+      } catch (error) {
+        root.setAttribute('data-popup', errorName(error));
+      }
+      render();
+    });
+  ]]></script>
+</svg>
