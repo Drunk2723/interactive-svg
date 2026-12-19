@@ -474,10 +474,13 @@ test('modern SVG elements, CSS, foreignObject and pointer/keyboard interactions 
     resourceAddress: 'dsh-resource://file/session/s1/modern-content.svg',
   });
   const frame = await waitForBlobFrame(page, '#html-toggle');
-  await waitFor(async () => (await frame.evaluate(() => document.documentElement.getAttribute('data-future-state'))) === 'ready');
-  const events = await blobEvents(page);
-  assert.equal(events.created.length, 1);
-  assert.deepEqual(await blobBytes(page, events.created[0].url), new Uint8Array(MODERN));
+  // The fixture starts a one-shot 700ms Web Animation right after marking
+  // itself ready. Observe that state before doing extra Blob I/O so a slow
+  // Windows runner cannot let the animation finish before it is inspected.
+  await waitFor(async () => (await frame.evaluate(() => (
+    document.documentElement.getAttribute('data-future-state') === 'ready'
+    && document.getElementById('pulse').getAnimations().length >= 1
+  ))));
 
   const features = await frame.evaluate(() => {
     const root = document.documentElement;
@@ -517,6 +520,10 @@ test('modern SVG elements, CSS, foreignObject and pointer/keyboard interactions 
   assert.ok(features.animations >= 1);
   assert.equal(features.smil, true);
   assert.equal(features.origin, 'null');
+
+  const events = await blobEvents(page);
+  assert.equal(events.created.length, 1);
+  assert.deepEqual(await blobBytes(page, events.created[0].url), new Uint8Array(MODERN));
 
   await frame.locator('#html-toggle').click();
   await waitFor(async () => (await frame.locator('#status').textContent()) === '交互 1 次');
