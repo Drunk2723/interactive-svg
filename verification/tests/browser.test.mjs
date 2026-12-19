@@ -308,7 +308,16 @@ async function alertText(page) {
 async function waitForBlobFrame(page, selector, predicate, argument) {
   await page.waitForSelector('iframe[data-interactive-svg-preview="true"]');
   return waitFor(async () => {
-    const frames = page.frames().filter((candidate) => candidate !== page.mainFrame() && candidate.url().startsWith('blob:'));
+    // Find/open/find-close can replace the iframe while the previous browsing
+    // context is still being torn down. Only the frame matching the currently
+    // attached iframe's src is the live preview.
+    const activeSrc = await page.evaluate(() => (
+      document.querySelector('iframe[data-interactive-svg-preview="true"]')?.getAttribute('src')
+    ));
+    if (!activeSrc || !activeSrc.startsWith('blob:')) return undefined;
+    const frames = page.frames().filter((candidate) => (
+      candidate !== page.mainFrame() && candidate.url() === activeSrc
+    ));
     for (const frame of frames) {
       if (selector !== undefined) {
         try {

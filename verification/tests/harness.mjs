@@ -179,9 +179,10 @@ export function createReactShim(options = {}) {
       } else if (name === 'disabled' && 'disabled' in element) {
         element.disabled = Boolean(prop);
       } else if (prop === true) {
-        element.setAttribute(name, '');
+        if (!element.hasAttribute(name)) element.setAttribute(name, '');
       } else {
-        element.setAttribute(name, String(prop));
+        const value = String(prop);
+        if (element.getAttribute(name) !== value) element.setAttribute(name, value);
       }
     }
   }

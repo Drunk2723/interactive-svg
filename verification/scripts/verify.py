@@ -22,6 +22,13 @@ import xml.etree.ElementTree as ET
 from hashlib import sha256
 from pathlib import Path
 
+# GitHub's Windows runners use a legacy console code page (cp1252). The check
+# labels contain Chinese README headings, so write UTF-8 instead of crashing
+# while printing a passing result.
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / "plugins/dsh-interactive-svg-preview"
 FIXTURES = ROOT / "verification/fixtures"
