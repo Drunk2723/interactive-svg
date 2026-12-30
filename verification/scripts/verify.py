@@ -341,7 +341,7 @@ check("http://127.0.0.1:" not in json.dumps(results) and "/Users/" not in json.d
 
 # 11. CI covers all three target operating systems and builds the release.
 workflow = read_text(".github/workflows/verify.yml")
-for token in ["ubuntu-latest", "windows-latest", "macos-latest", "node verification/tests/plugin.test.mjs",
+for token in ["ubuntu-latest", "windows-latest", "macos-15", "node verification/tests/plugin.test.mjs",
               "node verification/tests/browser.test.mjs", "python verification/scripts/verify.py",
               "python verification/scripts/build_release.py", "npx playwright install chromium"]:
     check(token in workflow, f"CI includes: {token}")
