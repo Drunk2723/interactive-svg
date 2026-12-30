@@ -2,11 +2,11 @@
 
 面向 DeepSeek Harness（DSH）右侧栏的本地 SVG 预览插件。它把 SVG 作为独立文档预览，在默认 `sandbox="allow-scripts"` 的隔离环境中运行 SVG 自带的内容和交互。
 
-- 当前版本：`0.3.0`
+- 当前版本：`0.4.0`
 - 类型：DSH 本地 profile bundle（纯浏览器端插件；无独立服务、CLI、配置项或运行时第三方依赖）
-- 安装要求：DSH `0.3.0-rc.3` 及以上（按 `0.3.0-rc.4` 契约核对）
+- 安装要求：DSH `0.4.0-rc.2` 及以上
 - 验证结果：离线检查 `182/182`、Node 逻辑测试 `28/28`、真实 Chromium 测试 `36/36`（详见[验证报告](verification/REPORT.md)）
-- 对应发布说明：[v0.3.0 — Interactive SVG Preview](https://github.com/Drunk2723/interactive-svg/releases/tag/v0.3.0)
+- 对应发布说明：[v0.4.0 — Interactive SVG Preview](https://github.com/Drunk2723/interactive-svg/releases/tag/v0.4.0)
 
 ## 1. 项目解决什么问题
 
@@ -14,7 +14,7 @@ DSH 内置图片查看器把 SVG 当作静态图片显示，SVG 自带的 CSS、
 
 本插件为右侧栏提供独立的 SVG 文档预览：默认使用 `sandbox="allow-scripts"` 隔离预览，支持 `.svg`、`.svgz`、`.svg.gz`，并运行 SVG 自带 CSS、SMIL/Web Animations、内联脚本及指针/键盘交互。旧的 `bytes-complete` 入口保持不变。
 
-v0.3.0 提供的已发布能力包括：
+v0.4.0 提供的已发布能力包括：
 
 - 默认隔离的交互式 SVG 预览；
 - 自动修复轻微损坏的 SVG，不可修复时显示可读错误；
@@ -22,7 +22,7 @@ v0.3.0 提供的已发布能力包括：
 - 显式编辑模式、SVG 导出、25%–400% 缩放条、文本查找与 CSS 高亮；
 - 显式权限面板，默认不放宽权限。
 
-本 README 只描述 v0.3.0 Release 说明列出的已发布能力；未在 Release 说明中列出的能力不属于本次发布承诺。
+本 README 只描述 v0.4.0 Release 说明列出的已发布能力；未在 Release 说明中列出的能力不属于本次发布承诺。
 
 ## 2. 主要功能
 
@@ -63,7 +63,7 @@ v0.3.0 提供的已发布能力包括：
 
 ### 环境要求
 
-- 可运行的 DeepSeek Harness（DSH）`0.3.0-rc.3` 及以上，按 `0.3.0-rc.4` 契约核对。
+- 可运行的 DeepSeek Harness（DSH）`0.4.0-rc.2` 及以上。
 - 运行时不需要安装依赖或构建。
 - 安装时选择 `plugins/dsh-interactive-svg-preview` 目录。
 
@@ -74,11 +74,11 @@ v0.3.0 提供的已发布能力包括：
 3. 按 DSH 返回的结果启用或重启。已有 SVG 标签若仍停留在旧查看方式，请关闭重开，或在“打开方式”中选择 **交互式 SVG**。
 4. 也可以调用 `plugin_manager({ action: "install_bundle", target: "<插件目录绝对路径>" })` 安装同一本地 bundle。
 
-### 从本地构建包安装（未随 Release 发布）
+### 从发布包安装
 
-GitHub Release v0.3.0 当前没有上传手工构建附件；`dist/` 也被 `.gitignore` 忽略且未纳入 Git。只有在本机执行 `python verification/scripts/build_release.py` 生成 `dist/dsh-interactive-svg-preview-0.3.0.zip` 后，才能使用本节方式安装：
+GitHub Release v0.4.0 提供运行时包 `dsh-interactive-svg-preview-0.4.0.zip`、源码与验证材料包 `dsh-interactive-svg-preview-0.4.0-source-with-evidence.zip`，以及校验文件 `SHA256SUMS`。`dist/` 被 `.gitignore` 忽略且未纳入 Git；本地可执行 `python verification/scripts/build_release.py` 生成相同布局的产物。
 
-1. 解压本地生成的 `dist/dsh-interactive-svg-preview-0.3.0.zip`。
+1. 从 Release v0.4.0 下载 `dsh-interactive-svg-preview-0.4.0.zip` 并解压（可用同页 `SHA256SUMS` 校验）。
 2. 在 DSH 的“添加插件”中选择解压后含 `package.json` 的 `dsh-interactive-svg-preview` 目录，或在具备 `plugin_manager` 工具的环境执行：
 
 ```js
@@ -88,7 +88,7 @@ plugin_manager({
 });
 ```
 
-本地构建包包含 7 个运行时包文件和根目录 `LICENSE`，不包含 `verification/` 或项目文档。
+运行时发布包包含 7 个运行时包文件和根目录 `LICENSE`，不包含 `verification/` 或项目文档。
 
 ### 卸载
 
@@ -184,7 +184,7 @@ plugin_manager({
 | Node 逻辑测试 | `28/28` |
 | 真实 Chromium 测试 | `36/36` |
 
-以上结果与已发布的 Release v0.3.0 说明一致。
+以上结果与已发布的 Release v0.4.0 说明一致。
 
 ### 6.2 权限与隔离
 
@@ -195,7 +195,7 @@ plugin_manager({
 
 ### 6.3 发布范围
 
-本版本发布内容以 Release v0.3.0 说明为准。修复针对轻微损坏，不承诺修复任意损坏；未在 Release 说明中列出的能力不属于 v0.3.0 发布承诺。
+本版本发布内容以 Release v0.4.0 说明为准。修复针对轻微损坏，不承诺修复任意损坏；未在 Release 说明中列出的能力不属于 v0.4.0 发布承诺。
 
 ## 7. 项目结构、验证与构建
 
@@ -207,7 +207,7 @@ plugin_manager({
 ├── LICENSE / .gitignore / .gitattributes  # MIT、忽略规则、LF/二进制属性
 ├── .github/workflows/verify.yml           # 验证与发布构建工作流
 ├── plugins/dsh-interactive-svg-preview/   # 运行时本地 bundle（7 个文件）
-│   ├── package.json                       # 版本 0.3.0
+│   ├── package.json                       # 版本 0.4.0
 │   ├── index.js
 │   ├── client.js
 │   ├── cordis.patch.yml
@@ -256,7 +256,7 @@ node verification/tests/browser.test.mjs
 python verification/scripts/build_release.py
 ```
 
-该命令生成 `dist/dsh-interactive-svg-preview-0.3.0.zip`、`dist/dsh-interactive-svg-preview-0.3.0-source-with-evidence.zip` 与 `dist/SHA256SUMS`。这些是本地构建输出，未纳入 Git，**也未作为 v0.3.0 Release 附件上传**。
+该命令生成 `dist/dsh-interactive-svg-preview-0.4.0.zip`、`dist/dsh-interactive-svg-preview-0.4.0-source-with-evidence.zip` 与 `dist/SHA256SUMS`。这些是本地构建输出，未纳入 Git；v0.4.0 Release 提供同名附件与 `SHA256SUMS`。
 
 ## 8. 许可证
 

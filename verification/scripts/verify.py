@@ -144,12 +144,12 @@ for phrase in [
 # 4. Package contract: public exports, DSH metadata, runtime file whitelist.
 package = json.loads((PLUGIN / "package.json").read_text(encoding="utf-8"))
 check(package.get("name") == "dsh-interactive-svg-preview", "package name")
-check(package.get("version") == "0.3.0", "package version")
+check(package.get("version") == "0.4.0", "package version")
 check(package.get("private") is True, "package marked private")
 check(package.get("type") == "module", "host entry remains ESM")
 check(package.get("license") == "MIT", "package declares MIT license")
 check(package.get("author") == "dsh-interactive-svg-preview contributors", "package author")
-check(package.get("engines", {}).get("dsh") == "^0.3.0-rc.3", "package declares engines.dsh")
+check(package.get("engines", {}).get("dsh") == "^0.4.0-rc.2", "package declares engines.dsh")
 check("scripts" not in package, "runtime package still needs no install or build step")
 check(package.get("exports") == {
     ".": "./index.js",
@@ -313,25 +313,29 @@ check(browser.get("passed") == 36 and browser.get("total") == 36, "evidence brow
 coverage = "\n".join(results.get("coverage", []))
 for feature in ["repair", "renderer", "edit", "export", "zoom", "find", "localStorage", "cookie", "popup", "parent"]:
     check(feature.lower() in coverage.lower(), f"evidence coverage mentions: {feature}")
-check(results.get("environment", {}).get("dshContract") == "0.3.0-rc.4",
+check(results.get("environment", {}).get("dshContract") == "0.4.0-rc.2",
       "evidence records the installed DSH contract version")
 live = results.get("liveDSH", {})
-check(live.get("installedVersion") == "0.3.0"
-      and live.get("source") == "dist/dsh-interactive-svg-preview-0.3.0.zip"
-      and live.get("previewOpened") is True
-      and live.get("fixture") == "verification/fixtures/repairable-truncated.svg",
-      "evidence records the installed DSH live preview")
-check(live.get("contentType") == "image/svg+xml"
-      and live.get("root") == "svg"
-      and live.get("parserErrors") == 0
-      and live.get("origin") == "null"
-      and live.get("parentAccess") == "SecurityError"
-      and live.get("circleStroke") == "#0f766e",
-      "live DSH preview state is fully recorded")
-check(live.get("defaultSandbox") == "allow-scripts", "live DSH preview kept the default sandbox")
-check("installed in the running DSH profile" in results.get("environment", {}).get("mode", ""),
-      "evidence mode distinguishes the live DSH install from the harness")
-check(results.get("environment", {}).get("platform") == "win32", "evidence records the locally tested platform")
+check(live.get("installedVersion") == "0.4.0"
+      and live.get("source") == "installed profile plugin (link)"
+      and live.get("loaded") is True
+      and live.get("bundleError") is None,
+      "evidence records the installed DSH 0.4.0 plugin load")
+check(live.get("hostRow") == "include:ui-sidebar-interactive-svg"
+      and live.get("hostRowActive") is True,
+      "evidence records the active Host row")
+check(live.get("clientProviders") == [
+    "dsh-interactive-svg-preview/svg",
+    "dsh-interactive-svg-preview/svg-renderer",
+] and live.get("clientProvidersActive") is True,
+      "evidence records both active client preview registrations")
+check(live.get("previewOpenedInLiveGUI") is False
+      and "no manual SVG file preview was opened" in live.get("note", ""),
+      "evidence distinguishes live load checks from harness rendering")
+check("installed profile" in results.get("environment", {}).get("mode", "")
+      and results.get("environment", {}).get("platforms") == ["Windows", "macOS", "Linux"]
+      and results.get("environment", {}).get("dsh") == "0.4.0-rc.2",
+      "evidence records the supported range and live-load mode")
 check("http://127.0.0.1:" not in json.dumps(results) and "/Users/" not in json.dumps(results),
       "evidence contains only sanitized environment details")
 

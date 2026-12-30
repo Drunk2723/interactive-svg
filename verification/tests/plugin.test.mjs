@@ -73,6 +73,7 @@ function registerPlugin(plugin, { remote, onInject } = {}) {
   };
   if (onInject !== undefined) {
     ctx.inject = (names, callback) => {
+      assert.deepEqual(names, ['remote', 'remote:workspaceFiles']);
       onInject(names, callback);
       callback({
         remote: { workspaceFiles: remote || { readBytes: () => { throw new Error('unset reader'); } } },
@@ -483,17 +484,26 @@ test('workspace renderer loader decodes session addresses and reports the source
   const controller = new AbortController();
   const loaded = await injected.loadSvg({
     revision: 1,
-    resourceAddress: 'dsh-resource://file/session/s%201/dir/a%20b.svg?ignored=1',
+    resourceAddress: 'dsh-resource://file/session/s%201//dir/a%20b.svg?host=dev-01&ignored=1',
     signal: controller.signal,
   });
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 's 1');
-  assert.equal(calls[0][1], 'dir/a b.svg');
+  assert.deepEqual(calls[0][1], { path: '/dir/a b.svg', hostId: 'dev-01' });
   assert.deepEqual(calls[0][2], {});
   assert.equal(calls[0][3], controller.signal);
   assert.equal(loaded.content.kind, 'bytes');
   assert.equal(loaded.version, 'v42');
   assert.deepEqual(new Uint8Array(loaded.content.data), new Uint8Array(MINIMAL_SVG));
+
+  const local = await injected.loadSvg({
+    revision: 1,
+    resourceAddress: 'dsh-resource://file/session/s%201//dir/a%20b.svg?ignored=1',
+    signal: controller.signal,
+  });
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1][1], { path: '/dir/a b.svg' });
+  assert.equal(local.version, 'v42');
 
   const failure = await slots[0].options.inject().loadSvg({
     revision: 2,

@@ -200,9 +200,14 @@ window.__ModuleLoader__.load({
         const end = address.search(/[?#]/);
         const parts = address.slice('dsh-resource://file/'.length, end === -1 ? undefined : end).split('/');
         if (parts[0] !== 'session' || !parts[1] || parts.length < 3) return undefined;
+        const queryStart = address.indexOf('?');
+        const queryEnd = queryStart === -1 ? -1 : address.indexOf('#', queryStart);
+        const query = queryStart === -1 ? '' : address.slice(queryStart + 1, queryEnd === -1 ? undefined : queryEnd);
+        const hostId = new URLSearchParams(query).get('host') || undefined;
         return {
           sessionId: decodeURIComponent(parts[1]),
           path: parts.slice(2).map((part) => decodeURIComponent(part)).join('/'),
+          ...(hostId ? { hostId } : {}),
         };
       } catch {
         return undefined;
@@ -941,8 +946,9 @@ window.__ModuleLoader__.load({
           userMessage: MESSAGES.rendererFailed,
         }));
       }
+      const location = file.hostId ? { path: file.path, hostId: file.hostId } : { path: file.path };
       return Promise.resolve()
-        .then(() => workspaceFiles.readBytes(file.sessionId, file.path, {}, request.signal))
+        .then(() => workspaceFiles.readBytes(file.sessionId, location, {}, request.signal))
         .then((result) => {
           if (request.signal && request.signal.aborted) throw new DOMException('aborted', 'AbortError');
           if (!result || result.ok !== true || !result.value || result.value.data === undefined) {
@@ -1641,7 +1647,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         let workspaceFiles;
         if (typeof ctx.inject === 'function') {
-          ctx.inject(['remote', 'remote.workspaceFiles'], (scope) => {
+          ctx.inject(['remote', 'remote:workspaceFiles'], (scope) => {
             workspaceFiles = scope.remote?.workspaceFiles;
             scope.effect(() => () => {
               workspaceFiles = undefined;

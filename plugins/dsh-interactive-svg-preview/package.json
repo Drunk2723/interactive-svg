@@ -1,13 +1,13 @@
 {
   "name": "dsh-interactive-svg-preview",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "An interactive SVG document preview for the DSH right sidebar.",
   "license": "MIT",
   "author": "dsh-interactive-svg-preview contributors",
   "type": "module",
   "engines": {
-    "dsh": "^0.3.0-rc.3"
+    "dsh": "^0.4.0-rc.2"
   },
   "exports": {
     ".": "./index.js",

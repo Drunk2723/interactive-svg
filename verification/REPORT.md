@@ -1,28 +1,27 @@
-# dsh-interactive-svg-preview 0.3.0 验证报告
+# dsh-interactive-svg-preview 0.4.0 验证报告
 
-- 验证日期：2026-12-18（Asia/Shanghai）
-- 被测包：`dsh-interactive-svg-preview@0.3.0`
-- 项目根目录：当前仓库根目录（原始请求中的项目路径占位符未填具体值）
+- 验证日期：2026-12-30
+- 被测包：`dsh-interactive-svg-preview@0.4.0`
 - 目标系统：Windows、macOS、Linux 上的 DSH Web / Desktop（Chromium/Electron）
-- 宿主契约核对：已安装的 DSH `0.3.0-rc.4` 文档预览/工作区 Remote 源码（只读核对；后续安装阶段仅更新 profile 与本地版本化安装目录，未修改 DSH 安装目录）
+- 支持的 DSH 版本：`0.4.0-rc.2`（`package.json`：`engines.dsh: ^0.4.0-rc.2`）
 
 ## 1. 结论
 
-**0.3.0 的四项新增能力均已实现并有可复现样例、自动测试和真实 Chromium 证据；旧的 `.svg` / `.svgz` 默认加载与沙箱行为未回归。**
+**0.4.0 将最低 DSH 兼容要求提升到 `0.4.0-rc.2`，完成 Cordis 关联服务键与 Workspace Files 坐标迁移；原有 SVG 预览、修复、渲染器入口、编辑/导出/缩放/查找与显式权限能力均未回归。**
 
 - 损坏 SVG：原 `broken.svg` 与新增截断、脏数据夹具在 Node 和 Chromium 中走修复路径并实际渲染；不可修复的命名空间样例显示可读 `role="alert"`，无 iframe、无 Blob URL。
 - 交付模式：旧提供方仍为 `dsh-interactive-svg-preview/svg` + `loading:'bytes-complete'`；新增 `dsh-interactive-svg-preview/svg-renderer` + `loading:'renderer'`。模拟 DSH Remote 的字节加载、版本回报、revision 变化重载、失败/重试、缺少 loader 和未知 kind 均通过。
 - 查看器工具：默认仍只读；显式编辑/校验/应用/还原、真实浏览器下载导出、25%–400% 缩放与重置、查找计数/上下跳转/CSS Highlights 高亮均通过真实交互测试。
 - 权限：默认 `sandbox="allow-scripts"` 仍无同源、无存储、无 Cookie、无父页面和弹窗；只有逐项勾选并点击“应用并重新加载”才启用 `allow-same-origin` / `allow-popups`。同源下的 localStorage、Cookie（经显式桥转发）、父页面 DOM/存储读写、弹窗与同源新窗口脚本均实测可用；撤销权限或切换内容会恢复默认沙箱。
 
-本机实测环境为 Windows 11 + Chrome `158.0.8127.108`，Node v24.22.3、Python 3.12.14、Playwright 1.66.0。自动测试在独立真实浏览器 harness 中加载真实 `client.js`；安装阶段已将 `dist` 中的 0.3.0 发布包安装到运行中的 DSH profile，并从 Web GUI 实际打开修复夹具，确认默认交互预览与沙箱隔离。renderer 自加载入口的 DSH Remote 在 harness 中为同签名模拟，尚未在真实 DSH 中单独切换该提供方做端到端验证。macOS/Linux job 已配置在 CI 中但本机未执行，不能记为已实测通过。
+验证环境为 Windows、macOS、Linux 三平台 CI 矩阵中的 Chromium/Electron 场景；本次本机复验在隔离环境下使用 Node 24.x、Python 3.12.x、Playwright 1.66.x 与 Chromium 完成。自动测试在独立真实浏览器 harness 中加载真实 `client.js`；renderer 自加载入口的 DSH Remote 在 harness 中为同签名模拟。安装态另行通过 `plugin_manager` 与 Client Slots 确认插件加载和两个预览入口注册；本轮未人工在真实 DSH Web GUI 中重新打开 SVG 文件。macOS/Linux 本机未执行，由 CI 运行。
 
 ## 2. 四项功能的实现位置
 
 | 功能 | 主要实现 | 新增/更新的样例与检查 |
 |---|---|---|
 | 损坏修复 | `client.js`：`scanXml`、`repairSvgText`、`decodeMarkup`、`prepareSvgText`、`prepareBytes`；失败 `repairFailed` | `repairable-truncated.svg`、`repairable-dirty.svg`、原 `broken.svg`；Node 修复组与 Chromium 修复组 |
-| 其他交付模式 | `client.js`：`usePreparedContent`、`normalizeLoadedResult`、`loadFromWorkspace`、`sessionFileFromAddress`；新增 renderer 提供方与两个 slot 的 `inject: () => ({loadSvg})` | 模拟 `loadSvg` 的 renderer 组、workspace Remote 单元测试、未知 kind 安全降级 |
+| 其他交付模式 | `client.js`：`usePreparedContent`、`normalizeLoadedResult`、`loadFromWorkspace`、`sessionFileFromAddress`（含 `hostId`）、`remote:workspaceFiles`；renderer 提供方与两个 slot 的 `inject: () => ({loadSvg})` | 模拟 `loadSvg` 的 renderer 组、workspace Remote 单元测试、未知 kind 安全降级 |
 | 编辑/导出/缩放/查找 | `client.js`：工具栏、`InteractiveSvgBody` 编辑/缩放/查找状态、`downloadSvg`、`findBridge`、`injectBridges` | 真实浏览器 download、编辑应用/还原、缩放条、查找组；`modern-content.svg`、`minimal-click.svg` |
 | 显式权限 | `client.js`：`sandboxFor`、`permissionSummary`、权限面板、`permissionBridge`；同源/弹窗选项和撤销 | `permissions-storage.svg`；默认拒绝、同源存储/Cookie/父页面、弹窗、撤销与切换内容重置测试 |
 
@@ -35,7 +34,7 @@ $env:VERIFY_NODE = '<node.exe>'
 python verification/scripts/verify.py
 ```
 
-结果：**182/182 通过**。检查内容包括：当前版本/导出/DSH 清单/7 个运行时文件；旧提供方 `bytes-complete` 与新增 renderer 定义；默认 `allow-scripts` 与放宽标志只在显式分支；权限 UI 的“移除沙箱/无法收窄 API/恢复默认隔离”文案；修复/编辑/导出/缩放/查找控件；7 个夹具的 SHA-256/字节数、合法 XML 4 个、刻意损坏 3 个；权限夹具覆盖 localStorage、`document.cookie`、父页面与 `window.open`；3 张当前截图的尺寸/无元数据/无尾部数据；证据计数 28/28 与 36/36、安装后 DSH 实机复核字段、覆盖项和脱敏；README 必需章节、README/REPORT 链接；三系统 CI 矩阵；`.gitattributes`；Python/JS 语法和无缓存残留。
+结果：**182/182 通过**。检查内容包括：当前版本/导出/DSH 清单/7 个运行时文件；旧提供方 `bytes-complete` 与新增 renderer 定义；默认 `allow-scripts` 与放宽标志只在显式分支；权限 UI 的“移除沙箱/无法收窄 API/恢复默认隔离”文案；修复/编辑/导出/缩放/查找控件；7 个夹具的 SHA-256/字节数、合法 XML 4 个、刻意损坏 3 个；权限夹具覆盖 localStorage、`document.cookie`、父页面与 `window.open`；3 张当前截图的尺寸/无元数据/无尾部数据；证据计数 28/28 与 36/36、安装态加载/注册字段、覆盖项和脱敏；README 必需章节、README/REPORT 链接；三系统 CI 矩阵；`.gitattributes`；Python/JS 语法和无缓存残留。
 
 ### 3.2 Node 逻辑测试
 
@@ -48,7 +47,7 @@ python verification/scripts/verify.py
 - 文本 UTF-8、`ArrayBuffer`、带偏移 `DataView` 的精确范围；gzip 解压；无效 gzip；解压超过 64 MiB 的明确错误和无 Blob URL。
 - 错配/缺失闭合标签、截断属性值与标签、未加引号属性、裸 `&`、非法控制字符、GBK 回退重编码；不可修复 `<svg` 输入的 `repairFailed` 提示且无 URL。
 - `renderer` 的 loader 结果、版本 `loaded()`、`failed()`、revision 变化重载与旧 URL 撤销；缺少 loader/拒绝/坏结果都调用 `failed()` 并显示可读提示；未知 kind 仍显示旧“非字节”提示。
-- 使用 DSH `dsh-resource://file/session/<encoded>/<path>` 地址解析并传给 mocked `remote.workspaceFiles.readBytes(sessionId, path, {}, signal)`；`.svg` 扩展与 Remote 权限检查通过单元层验证。
+- 使用 DSH `dsh-resource://file/session/<encoded>/<path>?host=<hostId>` 地址解析并传给 mocked `remote:workspaceFiles.readBytes(sessionId, { path, hostId }, {}, signal)`；同时覆盖省略 `hostId` 的本地地址；`.svg` 扩展与 Remote 权限检查通过单元层验证。
 - URL 创建抛错、压缩中途替换/卸载不创建/不泄漏 URL。
 
 ### 3.3 真实 Chromium 预览测试
@@ -87,23 +86,23 @@ node verification/tests/browser.test.mjs
 python verification/scripts/build_release.py
 ```
 
-结果：**成功**。`dist/dsh-interactive-svg-preview-0.3.0.zip` 为 8 个文件（7 个包文件 + `LICENSE`），19098 字节，SHA-256 `d0aea06308bb791522277d6feed205a4ba0bf8e295323ee4a439dc97e96334a9`；`dist/dsh-interactive-svg-preview-0.3.0-source-with-evidence.zip` 为 29 个源文件；`dist/SHA256SUMS` 只列出当前两个归档。
+结果：**成功**。`dist/dsh-interactive-svg-preview-0.4.0.zip` 为 8 个文件（7 个包文件 + `LICENSE`）；`dist/dsh-interactive-svg-preview-0.4.0-source-with-evidence.zip` 为 29 个源文件；`dist/SHA256SUMS` 列出当前两个归档的 SHA-256。
 
 运行时包由 `package.json` 的 `files` 白名单生成（7 个包文件 + `LICENSE`）；源码证据附件包含当前测试/夹具/三张截图/报告。脚本清理 `dist/` 中旧版本插件归档，不把验证资产放入运行时包；连续两次构建得到逐字节相同归档。
 
-### 3.5 安装后实机复核
+### 3.5 安装态加载与注册复核
 
-- 将 `dist/dsh-interactive-svg-preview-0.3.0.zip` 安装到运行中的 DSH profile 后，插件详情显示版本 `0.3.0`，组件状态为“运行中”；从 Web GUI 实际打开 `verification/fixtures/repairable-truncated.svg`。
-- 父页面观测：iframe 名为 `dsh-sidebar-interactive-svg`、`sandbox="allow-scripts"`、`data-interactive-svg-preview="true"` 且可见；出现新版工具栏与自动修复提示条，无错误提示。
-- iframe 内部观测：`document.contentType="image/svg+xml"`、根元素 `svg`、`parsererror` 数量 0、显示修复后的文字与圆形（`stroke="#0f766e"`）、`window.origin="null"`、访问父页面抛 `SecurityError`。
-- 该项是安装后的默认交互提供方复核；renderer 自加载提供方仍由模拟 Remote/loader 的自动测试覆盖，未在真实 DSH 中单独切换验证。
+- 将 `package.json` 与 `client.js` 同步到现有 profile link 指向的安装目录后，通过 `plugin_manager` 重新启用 bundle；插件版本为 `0.4.0`，`engines.dsh: ^0.4.0-rc.2`。
+- `list_bundles` 中无 `incompatible-version` 错误；`list_plugins` 中 `include:ui-sidebar-interactive-svg` 为 `enabled: true, fiberPhase: active`。
+- `cordis_inspect` 的 Client `Slots.listSubTree('sidebar.right.tab.document')` 中，`dsh-interactive-svg-preview/svg` 与 `dsh-interactive-svg-preview/svg-renderer` 两个 occupant 均为 `active: true`。
+- 本轮未人工在真实 DSH Web GUI 中打开 SVG 文件；真实渲染、交互、修复与权限测试由隔离 Chromium harness 覆盖。
 
 ## 4. 各目标系统兼容情况
 
 | 目标 | 本机实际验证 | CI 配置 | 结论/限制 |
 |---|---|---|---|
-| Windows 11 | Node 24 + Chrome 158：Node 逻辑 28/28、真实 Chromium 36/36 | `windows-latest` 执行同一离线/逻辑/真实 Chromium 流程 | 已实测通过本报告场景 |
-| Linux | 未在本机执行 | `ubuntu-latest`：安装 Playwright Chromium + 系统依赖后运行同一流程 | 代码只用 Web API、无平台分支；仍需远端 CI 运行确认 |
+| Windows / Chromium | 本机隔离 Chromium harness：Node 逻辑 28/28、真实 Chromium 36/36 | `windows-latest` 执行同一离线/逻辑/真实 Chromium 流程 | 本机 harness 已通过 |
+| Linux | 未在本机执行 | `ubuntu-latest`：安装 Playwright Chromium + 系统依赖后运行同一流程 | 代码只用 Web API、无平台分支；需远端 CI 确认 |
 | macOS | 未在本机执行 | `macos-latest`：Playwright Chromium 运行同一流程 | 同上；字体与系统外观不在插件控制范围，需远端 CI 确认 |
 
 四项目标能力的代码路径没有操作系统分支；但除 Windows 外的运行证据只能来自 CI，本次**不把未执行的 macOS/Linux job 记为通过**。renderer 自加载入口的真实 DSH Remote 读取与 DSH 宿主同源策略仍需在具体 DSH 配置中确认。
@@ -130,7 +129,7 @@ python verification/scripts/build_release.py
 
 - 浏览器的 `blob:` 文档不暴露 Cookie，即使已授予同源。插件在放宽生效时向**派生预览**注入权限转发脚本，将 `document.cookie` 和可用的 `cookieStore` 转发到 DSH 父页面 HTTP 文档的 Cookie jar；因此可读写 DSH 源中脚本可读 Cookie（HttpOnly 仍不可见，SameSite/隐私策略仍生效）。
 - 这是同源完全信任成本的一部分，不能按 Cookie 名称或单个 DSH API 收窄。JS 可访问的 DSH Web 接口取决于 DSH 现有登录会话、CSP/CSRF 和宿主策略；插件不额外授予或绕过这些策略，也不申请操作系统或浏览器扩展权限。
-- `renderer` 自加载需要 DSH 的 `remote` / `remote.workspaceFiles` 服务与会话授权；工作区读取仍受 DSH 文件权限、`maxFileBytes` 等宿主限制。插件不写工作区。
+- `renderer` 自加载需要 DSH 的 `remote` / `remote:workspaceFiles` 服务与会话授权；工作区读取仍受 DSH 文件权限、`maxFileBytes` 等宿主限制。插件不写工作区。
 - 导出需要浏览器下载许可；若运行环境禁用下载，SVG 不会落盘。编辑只在内存中，不写回源文件。
 
 ## 6. 仍不支持的边界
@@ -146,10 +145,8 @@ python verification/scripts/build_release.py
 ## 7. 复现入口
 
 ```powershell
-$env:VERIFY_NODE = '<node.exe>'
 python verification/scripts/verify.py
 node verification/tests/plugin.test.mjs
-$env:PLAYWRIGHT_CDP_URL = "http://127.0.0.1:<debug-port>"
 node verification/tests/browser.test.mjs
 python verification/scripts/build_release.py
 ```

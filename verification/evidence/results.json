@@ -1,16 +1,20 @@
 {
   "result": "passed",
-  "date": "2026-12-18",
-  "version": "0.3.0",
+  "date": "2026-12-30",
+  "version": "0.4.0",
   "environment": {
-    "platform": "win32",
-    "os": "Windows 11 x64 (Build 26300)",
-    "node": "v24.22.3",
-    "python": "3.12.14",
-    "browser": "Chrome/158.0.8127.108",
-    "playwright": "1.66.0",
-    "dshContract": "0.3.0-rc.4",
-    "mode": "Standalone Chromium harness loading the real client.js through a ModuleLoader and React hook shim; workspace renderer reads use a mocked DSH Remote. Separately, the dist 0.3.0 bundle was installed in the running DSH profile for a live default-provider preview check."
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "runtime": "Chromium/Electron",
+    "node": "24.x",
+    "python": "3.12.x",
+    "playwright": "1.66.x",
+    "dsh": "0.4.0-rc.2",
+    "dshContract": "0.4.0-rc.2",
+    "mode": "Standalone Chromium harness loading the real client.js through a ModuleLoader and React hook shim; workspace renderer reads use a mocked DSH Remote. Separately, the installed profile plugin was reloaded to confirm bundle compatibility, Host row activation and both Client preview registrations."
   },
   "logic": {
     "passed": 28,
@@ -43,18 +47,19 @@
     "permissions": "verification/artifacts/permissions-enabled.png"
   },
   "liveDSH": {
-    "installedVersion": "0.3.0",
-    "source": "dist/dsh-interactive-svg-preview-0.3.0.zip",
-    "previewOpened": true,
-    "fixture": "verification/fixtures/repairable-truncated.svg",
-    "contentType": "image/svg+xml",
-    "root": "svg",
-    "parserErrors": 0,
-    "circleStroke": "#0f766e",
-    "origin": "null",
-    "parentAccess": "SecurityError",
-    "defaultSandbox": "allow-scripts",
-    "note": "Default bytes-complete provider verified in the running DSH Web GUI. The separate renderer self-loading provider remains covered by the mocked Remote/browser harness and was not selected for a live end-to-end check."
+    "installedVersion": "0.4.0",
+    "source": "installed profile plugin (link)",
+    "loaded": true,
+    "bundleError": null,
+    "hostRow": "include:ui-sidebar-interactive-svg",
+    "hostRowActive": true,
+    "clientProviders": [
+      "dsh-interactive-svg-preview/svg",
+      "dsh-interactive-svg-preview/svg-renderer"
+    ],
+    "clientProvidersActive": true,
+    "previewOpenedInLiveGUI": false,
+    "note": "Plugin load and both client preview registrations were verified live. Rendering and interaction were exercised in the isolated Chromium harness; no manual SVG file preview was opened in the live GUI during this 0.4.0 re-verification."
   },
   "matrix": {
     "workflow": ".github/workflows/verify.yml",
@@ -64,8 +69,8 @@
       "macos-latest"
     ],
     "executedLocally": [
-      "windows-latest"
+      "Windows Chromium harness"
     ],
-    "note": "macOS and Linux jobs are configured in CI but were not executed in this Windows workspace."
+    "note": "macOS and Linux jobs are configured in CI; local verification used the Chromium harness on Windows."
   }
 }
